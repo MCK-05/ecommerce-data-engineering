@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+requests
+pydantic
+python-dotenv
+psycopg[binary]
+sqlalchemy
+pandas
+pyarrow
+pytest
