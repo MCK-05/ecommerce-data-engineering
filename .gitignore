@@ -21,3 +21,8 @@ data/processed/
 # OS
 .DS_Store
 .env.airflow
+# Spark Structured Streaming checkpoints
+data/checkpoints/
+# Test and Spark-generated files
+.pytest_cache/
+spark-warehouse/

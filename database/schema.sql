@@ -38,3 +38,13 @@ CREATE TABLE IF NOT EXISTS order_events (
     kafka_offset BIGINT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS order_events_dlq (
+    dlq_id BIGSERIAL PRIMARY KEY,
+    raw_payload TEXT,
+    error_reason TEXT NOT NULL,
+    kafka_partition INTEGER NOT NULL,
+    kafka_offset BIGINT NOT NULL,
+    received_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (kafka_partition, kafka_offset)
+);
