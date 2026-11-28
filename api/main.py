@@ -3,6 +3,29 @@ from fastapi import FastAPI
 from api.database import get_db_connection
 from fastapi import FastAPI, Query
 from fastapi import FastAPI, Query, HTTPException
+from pydantic import BaseModel
+import logging
+logger = logging.getLogger(__name__)
+class ProductResponse(BaseModel):
+    product_id: int
+    product_name: str
+    category: str
+    price: float
+    discount_percentage: float | None
+    rating: float | None
+    stock: int
+    brand: str | None
+    discounted_price: float | None
+    stock_status: str | None
+class ProductListResponse(BaseModel):
+    total_records: int
+    limit: int
+    offset: int
+    sort_by: str
+    order: str
+    returned_records: int
+    filters: dict
+    products: list[ProductResponse]
 app = FastAPI(
     title="E-Commerce Data Engineering API",
     description="REST API for accessing e-commerce data",
@@ -26,14 +49,25 @@ def health_check():
 
 
 
-@app.get("/api/v1/products")
+@app.get(
+    "/api/v1/products",
+    response_model=ProductListResponse
+)
 def get_products(
     limit: int = Query(default=10, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     category: str = None,
     brand: str = None,
     min_price: float | None = Query(default=None, ge=0),
-    max_price: float | None = Query(default=None, ge=0)
+    max_price: float | None = Query(default=None, ge=0),
+    sort_by: str = Query(
+        default="product_id",
+        pattern="^(product_id|price|rating|product_name)$"
+    ),
+    order: str = Query(
+        default="asc",
+        pattern="^(asc|desc)$"
+    )
 ):
     connection = None
 
@@ -88,7 +122,16 @@ def get_products(
         cursor.execute(count_query, tuple(parameters))
         total_records = cursor.fetchone()[0]
 
-        query += " ORDER BY product_id LIMIT %s OFFSET %s"
+        allowed_sort_columns = {
+            "product_id": "product_id",
+            "price": "price",
+            "rating": "rating",
+            "product_name": "product_name"
+        }
+
+        sort_column = allowed_sort_columns[sort_by]
+
+        query += f" ORDER BY {sort_column} {order.upper()} LIMIT %s OFFSET %s"
 
         cursor.execute(
             query,
@@ -121,6 +164,8 @@ def get_products(
             "total_records": total_records,
             "limit": limit,
             "offset": offset,
+            "sort_by": sort_by,
+            "order": order,
             "returned_records": len(products),
             "filters": {
                 "category": category,
@@ -130,6 +175,14 @@ def get_products(
                 },
             "products": products
         }
+
+    except Exception:
+        logger.exception("Failed to retrieve products from database")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Internal server error while retrieving products"
+        )
 
     finally:
         if connection:
@@ -188,6 +241,20 @@ def get_product_by_id(product_id: int):
         product = dict(zip(columns, row))
 
         return product
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception(
+            "Failed to retrieve product with ID %s",
+                product_id
+    )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Internal server error while retrieving product"
+        )
 
     finally:
         if connection:

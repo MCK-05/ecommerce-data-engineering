@@ -21,3 +21,20 @@ CREATE TABLE IF NOT EXISTS pipeline_runs (
     completed_at TIMESTAMP,
     error_message TEXT
 );
+
+
+CREATE TABLE IF NOT EXISTS order_events (
+    event_id SERIAL PRIMARY KEY,
+    order_id VARCHAR(50) NOT NULL UNIQUE,
+    event_type VARCHAR(50) NOT NULL,
+    customer_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL,
+    total_amount NUMERIC(10, 2) NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    event_timestamp TIMESTAMPTZ NOT NULL,
+    kafka_partition INTEGER,
+    kafka_offset BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);

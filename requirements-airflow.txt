@@ -1,0 +1,6 @@
+
+pyspark==4.3.0
+pandas<3.0
+pg8000
+python-dotenv
+requests

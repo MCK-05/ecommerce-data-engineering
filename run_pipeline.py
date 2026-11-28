@@ -1,8 +1,10 @@
+
 import logging
 
 from ingestion.api_extractor import extract_products
 from processing.validate_data import validate_products
 from processing.transform_data import transform_products
+from processing.spark_transform import transform_products_with_spark
 from database.load_products import load_products
 from database.pipeline_logger import (
     start_pipeline_run,
@@ -13,7 +15,6 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(levelname)s - %(message)s"
 )
-
 
 
 def run_pipeline():
@@ -32,10 +33,13 @@ def run_pipeline():
         logging.info("STEP 2: Validating data")
         products = validate_products()
 
-        logging.info("STEP 3: Transforming data")
+        logging.info("STEP 3: Transforming data with Pandas")
         transform_products()
 
-        logging.info("STEP 4: Loading data")
+        logging.info("STEP 4: Processing data with PySpark")
+        transform_products_with_spark()
+
+        logging.info("STEP 5: Loading data into PostgreSQL")
         load_products()
 
         records_processed = len(products)
@@ -60,7 +64,6 @@ def run_pipeline():
 
         logging.exception("ETL PIPELINE FAILED")
         raise
-
 
 
 if __name__ == "__main__":

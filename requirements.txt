@@ -3,8 +3,9 @@ uvicorn[standard]
 requests
 pydantic
 python-dotenv
-psycopg[binary]
+pg8000
 sqlalchemy
-pandas
-pyarrow
+pandas<3.0
+pyspark==4.3.0
 pytest
+kafka-python==3.0.13
