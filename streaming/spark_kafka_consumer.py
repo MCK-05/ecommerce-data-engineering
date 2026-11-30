@@ -246,7 +246,7 @@ def start_streaming():
         .load()
     )
 
-    parsed_df = raw_df.select(
+    parsed_df = kafka_df.select(
         col("value").cast("string").alias("raw_payload"),
         from_json(
             col("value").cast("string"),
@@ -263,8 +263,8 @@ def start_streaming():
     validated_df = parsed_df.withColumn(
         "error_reason",
         F.when(col("order_id").isNull(), "Missing order_id")
-        .when(col("order_id") == "", "Empty order_id")
-	.when(col("event_type").isNull(), "Missing event_type")
+        .when(F.trim(col("order_id")) == "", "Empty order_id")
+        .when(col("event_type").isNull(), "Missing event_type")
         .when(
             col("event_type") != "ORDER_CREATED",
             "Invalid event_type"
@@ -284,6 +284,8 @@ def start_streaming():
             != spark_round(col("quantity") * col("unit_price"), 2),
             "Incorrect total_amount"
         )
+        .when(col("status").isNull(), "Missing status")
+        .when(F.trim(col("status")) == "", "Empty status")
         .when(col("event_timestamp").isNull(), "Missing event_timestamp")
     )
 
