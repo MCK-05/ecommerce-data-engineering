@@ -227,9 +227,15 @@ def transform_products_with_spark():
 
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-        # Remove previous outputs using Python's filesystem operations.
-        shutil.rmtree(PRODUCT_OUTPUT, ignore_errors=True)
-        shutil.rmtree(CATEGORY_OUTPUT, ignore_errors=True)
+        # Remove previous outputs before writing fresh datasets.
+        for output_path in [PRODUCT_OUTPUT, CATEGORY_OUTPUT]:
+            if output_path.exists():
+                shutil.rmtree(output_path)
+
+            if output_path.exists():
+                raise RuntimeError(
+                    f"Could not remove previous Spark output: {output_path}"
+                )
 
         # Write fresh product data.
         df.write.option(
