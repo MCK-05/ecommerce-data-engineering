@@ -11,7 +11,7 @@ The platform extracts product data from an external REST API, processes it using
 https://ecommerce-data-engineering-demo.streamlit.app/
 
 **Backend API:**  
-https://ecommerce-data-engineering.onrender.com./
+https://ecommerce-data-engineering.onrender.com/
 
 **API Documentation:**  
 https://ecommerce-data-engineering.onrender.com/docs
