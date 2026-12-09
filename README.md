@@ -4,6 +4,42 @@ An end-to-end data engineering platform demonstrating batch ETL, real-time event
 
 The platform extracts product data from an external REST API, processes it using Python, Pandas, and PySpark, and loads structured records into PostgreSQL. It also processes real-time e-commerce order events using Apache Kafka and Spark Structured Streaming, with invalid events routed to a PostgreSQL Dead Letter Queue (DLQ).
 
+
+## Live Demo
+
+**Public Dashboard:**  
+https://ecommerce-data-engineering-demo.streamlit.app/
+
+**Backend API:**  
+https://ecommerce-data-engineering.onrender.com.onrender.com/
+
+**API Documentation:**  
+https://ecommerce-data-engineering.onrender.com.onrender.com/docs
+
+
+## Live Demo Screenshots
+
+### Dashboard Overview – Main View
+![E-Commerce Dashboard Overview](screenshots/dashboard_overview.png)
+
+### Dashboard Overview – Additional View
+![E-Commerce Dashboard Additional View](screenshots/dashboard_overview_.png)
+
+### Product Search and Filters
+![Dashboard Search and Filters](screenshots/dashboard-filters.png)
+
+### FastAPI Backend Documentation
+![FastAPI Swagger Documentation](screenshots/fastapi-swagger.png)
+
+### Deployed Architecture
+
+- **Frontend:** Streamlit Community Cloud
+- **Backend:** FastAPI hosted on Render
+- **Database:** Neon PostgreSQL
+- **Data:** 100 product records
+
+The dashboard retrieves product data through the deployed FastAPI backend and supports product search, category filtering, brand filtering, and stock-status filtering.
+
 Apache Airflow orchestrates the batch ETL workflow, while FastAPI provides REST endpoints to access product data.
 
 ## Architecture
