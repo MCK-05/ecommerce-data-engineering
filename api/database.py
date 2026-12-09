@@ -13,7 +13,9 @@ def get_db_connection():
         port=int(os.getenv("DATABASE_PORT", "5433")),
         database=os.getenv("DATABASE_NAME", "ecommerce_db"),
         user=os.getenv("DATABASE_USER", "ecommerce_user"),
-        password=os.getenv("DATABASE_PASSWORD", "ecommerce_pass")
+        password=os.getenv("DATABASE_PASSWORD", "ecommerce_pass"),
+        ssl_context=True if os.getenv("DATABASE_SSL", "false").lower() == "true" else None
+
     )
 
     return connection
